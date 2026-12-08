@@ -1,0 +1,30 @@
+=================================================================
+        UNIVERSITAS MATANA - LAPORAN REKAPITULASI BAP            
+        Periode Akademik : 2026-ganjil
+=================================================================
+
+Mata Kuliah : TIF201 - Praktikum Pemrograman Berorientasi Objek (3 SKS)
+-----------------------------------------------------------------
+Pertemuan ke-1 | Pengajar: Dr. Simon | Sah: 2026-12-08 20:58:34 | Status Kunci: TERKUNCI (Diterima BPAP)
+  Target RPS : Class dan Object, Enkapsulasi
+  Realisasi  : Class dan Object, Enkapsulasi
+  Evaluasi   : SESUAI_RPS | Klarifikasi/Catatan BPAP: Sesuai target RPS
+  Absensi    : Hadir=1, Sakit=1, Izin=1, Alfa=0 | Konfirmasi Mhs=1
+Pertemuan ke-2 | Pengajar: Dr. Simon | Sah: 2026-12-08 21:06:58 | Status Kunci: TERKUNCI (Diterima BPAP)
+  Target RPS : Inheritance, Polymorphism
+  Realisasi  : Inheritance, Polymorphism
+  Evaluasi   : SESUAI_RPS | Klarifikasi/Catatan BPAP: Sesuai target RPS
+  Absensi    : Hadir=0, Sakit=3, Izin=0, Alfa=0 | Konfirmasi Mhs=1
+
+Mata Kuliah : TIF202 - Struktur Data (3 SKS)
+-----------------------------------------------------------------
+Pertemuan ke-1 | Pengajar: Dr. Simon | Sah: 2026-12-08 21:04:41 | Status Kunci: TERKUNCI (Diterima BPAP)
+  Target RPS : Kompleksitas, Array
+  Realisasi  : Kompleksitas, Array
+  Evaluasi   : SESUAI_RPS | Klarifikasi/Catatan BPAP: Sesuai target RPS
+  Absensi    : Hadir=0, Sakit=3, Izin=0, Alfa=0 | Konfirmasi Mhs=0
+
+Mata Kuliah : TIF203 - Analisis & Desain Perangkat Lunak (3 SKS)
+-----------------------------------------------------------------
+  (Tidak ada data perkuliahan pada periode ini)
+
