@@ -16,8 +16,7 @@ public class Main {
         final String PERIODE_AKTIF = "2026-Ganjil";
         Scanner scanner = new Scanner(System.in);
 
-        // 1. Siapkan Repository File
-// 1. Siapkan Repository File
+       // 1. Siapkan Repository File
         CsvMataKuliahService mkRepo = new CsvMataKuliahService(
                 "Sistem-BAP-Matana/data/datamatakuliah.csv",
                 "Sistem-BAP-Matana/data/datarps.csv");
