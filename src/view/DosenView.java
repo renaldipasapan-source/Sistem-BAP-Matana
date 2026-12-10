@@ -1,6 +1,7 @@
 package view;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import model.Bap;
 import model.Mahasiswa;
@@ -27,12 +28,14 @@ public class DosenView {
         return scanner.nextLine().trim();
     }
 
-    public void tampilkanDaftarKelas(MataKuliah[] daftarMk, int[] totalPertemuan) {
+    public void tampilkanDaftarKelas(List<MataKuliah> daftarMk, Map<String, Integer> totalPertemuan) {
         System.out.println("\n=== DAFTAR MATA KULIAH ===");
-        for (int i = 0; i < daftarMk.length; i++) {
-            System.out.printf("%d. [%s] %s (%d SKS) - Terlaksana: %d dari 16 pertemuan%n",
-                    (i + 1), daftarMk[i].getKodeMk(), daftarMk[i].getNamaMk(),
-                    daftarMk[i].getSks(), totalPertemuan[i]);
+        for (int i = 0; i < daftarMk.size(); i++) {
+            MataKuliah mk = daftarMk.get(i);
+            int terlaksana = totalPertemuan.getOrDefault(mk.getKodeMk(), 0);
+            System.out.printf("%d. [%s] %s (%d SKS) - Terlaksana: %d dari %d pertemuan%n",
+                    (i + 1), mk.getKodeMk(), mk.getNamaMk(),
+                    mk.getSks(), terlaksana, mk.getTargetPertemuan());
         }
     }
 
@@ -94,7 +97,7 @@ public class DosenView {
         System.out.println("============================================================");
     }
 
-    public void tampilkanRekapBap(MataKuliah[] daftarMk, List<Bap> daftarBap) {
+    public void tampilkanRekapBap(List<MataKuliah> daftarMk, List<Bap> daftarBap) {
         System.out.println("\n================ REKAP SELURUH BAP ================");
         if (daftarBap.isEmpty()) {
             System.out.println("[INFO] Belum ada data BAP yang tersimpan.");

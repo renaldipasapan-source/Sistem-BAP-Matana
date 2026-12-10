@@ -1,37 +1,37 @@
 package model;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MataKuliah {
     private String kodeMk;
     private String namaMk;
     private int sks;
-    private String[][] topikRpsPerPertemuan;
+    private int targetPertemuan;
+    private Map<Integer, List<String>> topikRpsPerPertemuan;
 
-    public MataKuliah() {
-        this.kodeMk = "";
-        this.namaMk = "";
-        this.sks = 0;
-        this.topikRpsPerPertemuan = new String[16][];
-    }
-
-    public MataKuliah(String kodeMk, String namaMk, int sks, String[][] topikRpsPerPertemuan) {
+    public MataKuliah(String kodeMk, String namaMk, int sks, int targetPertemuan) {
         setKodeMk(kodeMk);
         setNamaMk(namaMk);
         setSks(sks);
-        this.topikRpsPerPertemuan = (topikRpsPerPertemuan != null) ? topikRpsPerPertemuan : new String[16][];
+        this.targetPertemuan = targetPertemuan;
+        this.topikRpsPerPertemuan = new LinkedHashMap<>();
     }
 
     public String getKodeMk() { return kodeMk; }
     public String getNamaMk() { return namaMk; }
     public int getSks() { return sks; }
+    public int getTargetPertemuan() { return targetPertemuan; }
+
+    public void tambahTopikRps(int pertemuanKe, List<String> topik) {
+        this.topikRpsPerPertemuan.put(pertemuanKe, topik);
+    }
 
     public List<String> getTopikRps(int pertemuanKe) {
-        if (pertemuanKe >= 1 && pertemuanKe <= topikRpsPerPertemuan.length
-                && topikRpsPerPertemuan[pertemuanKe - 1] != null) {
-            return Arrays.asList(topikRpsPerPertemuan[pertemuanKe - 1]);
+        if (topikRpsPerPertemuan.containsKey(pertemuanKe)) {
+            return topikRpsPerPertemuan.get(pertemuanKe);
         }
         return List.of("Konsep Dasar Pertemuan " + pertemuanKe, "Implementasi Pertemuan " + pertemuanKe);
     }
@@ -67,7 +67,7 @@ public class MataKuliah {
 
         int terpenuhi = 0;
         for (String topik : wajibRps) {
-            if (lowerMateri.contains(topik.toLowerCase())) {
+            if (lowerMateri.contains(topik.trim().toLowerCase())) {
                 terpenuhi++;
             }
         }

@@ -3,7 +3,9 @@ package app;
 import controller.*;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import model.*;
 import repository.*;
@@ -14,74 +16,51 @@ public class Main {
         final String PERIODE_AKTIF = "2026-Ganjil";
         Scanner scanner = new Scanner(System.in);
 
-        // 1. Inisialisasi Data Mata Kuliah & Topik Wajib RPS per Pertemuan
-        String[][] rpsPbo = {
-            {"Class dan Object", "Enkapsulasi"},
-            {"Inheritance", "Polymorphism"},
-            {"Abstract Class", "Interface"}
-        };
-        String[][] rpsSd = {
-            {"Kompleksitas", "Array"},
-            {"Linked List", "Pointer"},
-            {"Stack", "Queue"}
-        };
-        String[][] rpsAdpl = {
-            {"SDLC", "Analisis Kebutuhan"},
-            {"Use Case Diagram", "Activity Diagram"},
-            {"Class Diagram", "Arsitektur MVC"}
-        };
+        // 1. Siapkan Repository File
+// 1. Siapkan Repository File
+        CsvMataKuliahService mkRepo = new CsvMataKuliahService(
+                "Sistem-BAP-Matana/data/datamatakuliah.csv",
+                "Sistem-BAP-Matana/data/datarps.csv");
+        CsvPenggunaService penggunaRepo = new CsvPenggunaService("Sistem-BAP-Matana/data/datapengguna.csv");
+        CsvBapService bapRepo = new CsvBapService("Sistem-BAP-Matana/data/bap.csv");
+        CsvPresensiService presensiRepo = new CsvPresensiService("Sistem-BAP-Matana/data/presensi.csv");
+        LaporanBpapFileService laporanService = new LaporanBpapFileService("Sistem-BAP-Matana/data/laporan");
 
-        MataKuliah[] daftarMk = {
-            new MataKuliah("IF201", "Praktikum Pemrograman Berorientasi Objek", 3, rpsPbo),
-            new MataKuliah("IF202", "Struktur Data", 3, rpsSd),
-            new MataKuliah("IF203", "Analisis & Desain Perangkat Lunak", 3, rpsAdpl)
-        };
-
-        int[] targetPertemuanPerMk = {16, 16, 16};
-        int[] totalPertemuanPerMk  = {0, 0, 0};
-
-        // 2. Inisialisasi Akun Pengguna (Dosen, 5 Mahasiswa, BPAP)
-        Dosen dosenPbo = new Dosen("04123456", "Dr. Simon", "04123456", "Dosen123");
-
-        Mahasiswa[] daftarMahasiswa = {
-            new Mahasiswa("20255520004", "Reza Wijaya",                 "20255520004", "123"),
-            new Mahasiswa("20255520009", "Renaldi Pasapan",             "20255520009", "123"),
-            new Mahasiswa("20255520006", "Jonathan Immanuel Iskandar",  "20255520006", "123"),
-            new Mahasiswa("20255520018", "Rafli Gio Saputra Manullang", "20255520018", "123"),
-            new Mahasiswa("20255520010", "Markwell Giral Airlangga",    "20255520010", "123")
-        };
-
-        BpapAdmin adminBpap = new BpapAdmin("99001", "Admin BPAP Matana", "19880101", "Admin123");
-
-        Pengguna[] daftarUser = {
-            dosenPbo,
-            daftarMahasiswa[0],
-            daftarMahasiswa[1],
-            daftarMahasiswa[2],
-            daftarMahasiswa[3],
-            daftarMahasiswa[4],
-            adminBpap
-        };
-
-        // 3. Siapkan Repository Penyimpanan File
-        CsvBapService bapRepo = new CsvBapService("data/bap.csv");
-        CsvPresensiService presensiRepo = new CsvPresensiService("data/presensi.csv");
-        LaporanBpapFileService laporanService = new LaporanBpapFileService("data/laporan");
-
+        // 2. Muat Data dari File CSV (100% tanpa array)
+        List<MataKuliah> daftarMk = new ArrayList<>();
+        List<Pengguna> daftarUser = new ArrayList<>();
         List<Bap> daftarBap = new ArrayList<>();
+
         try {
+            daftarMk = mkRepo.load();
+            daftarUser = penggunaRepo.load();
             daftarBap = bapRepo.load();
-            presensiRepo.muatSemuaPresensi(daftarMahasiswa);
         } catch (IOException e) {
-            System.err.println("[PERINGATAN] Gagal memuat file awal: " + e.getMessage());
+            System.err.println("[PERINGATAN] Gagal memuat file data awal: " + e.getMessage());
         }
 
-        // Sinkronisasi jumlah pertemuan terlaksana dari data tersimpan
+        List<Mahasiswa> daftarMahasiswa = new ArrayList<>();
+        for (Pengguna u : daftarUser) {
+            if (u instanceof Mahasiswa) {
+                daftarMahasiswa.add((Mahasiswa) u);
+            }
+        }
+
+        try {
+            presensiRepo.muatSemuaPresensi(daftarMahasiswa);
+        } catch (IOException e) {
+            System.err.println("[PERINGATAN] Gagal memuat presensi: " + e.getMessage());
+        }
+
+        // 3. Sinkronisasi jumlah pertemuan terlaksana dari data BAP tersimpan
+        Map<String, Integer> totalPertemuanPerMk = new LinkedHashMap<>();
+        for (MataKuliah mk : daftarMk) {
+            totalPertemuanPerMk.put(mk.getKodeMk(), 0);
+        }
         for (Bap b : daftarBap) {
-            for (int i = 0; i < daftarMk.length; i++) {
-                if (b.getKodeMk().equals(daftarMk[i].getKodeMk()) && b.getPertemuanKe() > totalPertemuanPerMk[i]) {
-                    totalPertemuanPerMk[i] = b.getPertemuanKe();
-                }
+            int saatIni = totalPertemuanPerMk.getOrDefault(b.getKodeMk(), 0);
+            if (b.getPertemuanKe() > saatIni) {
+                totalPertemuanPerMk.put(b.getKodeMk(), b.getPertemuanKe());
             }
         }
 
@@ -96,7 +75,7 @@ public class Main {
                 dosenView, bapRepo, presensiRepo, daftarMk, daftarMahasiswa,
                 daftarBap, totalPertemuanPerMk, PERIODE_AKTIF);
         MahasiswaController mahasiswaController = new MahasiswaController(
-                mahasiswaView, bapRepo, daftarMk, daftarBap, targetPertemuanPerMk);
+                mahasiswaView, bapRepo, daftarMk, daftarBap);
         BpapController bpapController = new BpapController(
                 bpapView, bapRepo, laporanService, daftarMk, daftarBap);
 

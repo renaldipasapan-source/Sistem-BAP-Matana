@@ -23,12 +23,13 @@ public class MahasiswaView {
         return scanner.nextLine().trim();
     }
 
-    public int pilihMataKuliah(MataKuliah[] daftarMk) {
+    public int pilihMataKuliah(List<MataKuliah> daftarMk) {
         System.out.println("\n=== PILIH MATA KULIAH ===");
-        for (int i = 0; i < daftarMk.length; i++) {
-            System.out.println((i + 1) + ". [" + daftarMk[i].getKodeMk() + "] " + daftarMk[i].getNamaMk());
+        for (int i = 0; i < daftarMk.size(); i++) {
+            MataKuliah mk = daftarMk.get(i);
+            System.out.println((i + 1) + ". [" + mk.getKodeMk() + "] " + mk.getNamaMk());
         }
-        return bacaAngka("Masukkan nomor mata kuliah (1-" + daftarMk.length + "): ", 1, daftarMk.length) - 1;
+        return bacaAngka("Masukkan nomor mata kuliah (1-" + daftarMk.size() + "): ", 1, daftarMk.size()) - 1;
     }
 
     public int pilihSesiBap(MataKuliah mk, List<Bap> bapMatkul) {
@@ -55,21 +56,22 @@ public class MahasiswaView {
         System.out.println("=============================================================");
     }
 
-    public void tampilkanRekapPresensi(Mahasiswa mhs, MataKuliah[] daftarMk, int[] targetPertemuan) {
+    public void tampilkanRekapPresensi(Mahasiswa mhs, List<MataKuliah> daftarMk) {
         System.out.println("\n============= REKAP KEHADIRAN & SYARAT UJIAN =============");
         System.out.println("Nama Mahasiswa : " + mhs.getNama() + " (" + mhs.getNim() + ")");
-        for (int i = 0; i < daftarMk.length; i++) {
-            int h = mhs.getTotalHadir(i);
-            int s = mhs.getTotalSakit(i);
-            int iz = mhs.getTotalIzin(i);
-            int a = mhs.getTotalAlfa(i);
-            int target = targetPertemuan[i];
+        for (MataKuliah mk : daftarMk) {
+            String kode = mk.getKodeMk();
+            int h = mhs.getTotalHadir(kode);
+            int s = mhs.getTotalSakit(kode);
+            int iz = mhs.getTotalIzin(kode);
+            int a = mhs.getTotalAlfa(kode);
+            int target = mk.getTargetPertemuan();
             double persentase = target > 0 ? ((double) h / target) * 100.0 : 0.0;
 
-            System.out.println("\n[" + daftarMk[i].getKodeMk() + "] " + daftarMk[i].getNamaMk());
+            System.out.println("\n[" + kode + "] " + mk.getNamaMk());
             System.out.printf("  Hadir: %d | Sakit: %d | Izin: %d | Alfa: %d (Kehadiran %.1f%% dari %d pertemuan)%n",
                     h, s, iz, a, persentase, target);
-            System.out.println("  Status Ujian : " + (mhs.memenuhiSyaratUjian(i)
+            System.out.println("  Status Ujian : " + (mhs.memenuhiSyaratUjian(kode)
                     ? "BOLEH MENGIKUTI UJIAN" : "TIDAK MEMENUHI SYARAT (Alfa lebih dari 3)"));
         }
     }

@@ -7,18 +7,19 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import model.*;
 import view.LoginView;
 
 public class FrontController {
     private final LoginView loginView;
-    private final Pengguna[] daftarUser;
+    private final List<Pengguna> daftarUser;
     private final DosenController dosenController;
     private final MahasiswaController mahasiswaController;
     private final BpapController bpapController;
     private final Path logPath = Path.of("data/aktivitas.log");
 
-    public FrontController(LoginView loginView, Pengguna[] daftarUser,
+    public FrontController(LoginView loginView, List<Pengguna> daftarUser,
                            DosenController dosenController,
                            MahasiswaController mahasiswaController,
                            BpapController bpapController) {
