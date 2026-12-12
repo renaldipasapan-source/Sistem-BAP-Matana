@@ -13,12 +13,12 @@ public class BpapController {
     private final BpapView view;
     private final CsvBapService bapRepo;
     private final LaporanBpapFileService laporanService;
-    private final MataKuliah[] daftarMk;
+    private final List<MataKuliah> daftarMk;
     private final List<Bap> daftarBap;
 
     public BpapController(BpapView view, CsvBapService bapRepo,
                           LaporanBpapFileService laporanService,
-                          MataKuliah[] daftarMk, List<Bap> daftarBap) {
+                          List<MataKuliah> daftarMk, List<Bap> daftarBap) {
         this.view = view;
         this.bapRepo = bapRepo;
         this.laporanService = laporanService;
@@ -78,7 +78,6 @@ public class BpapController {
                 view.tampilkanPesan("[INFO BPAP] " + b.getKodeMk() + " Pertemuan ke-" + b.getPertemuanKe()
                         + " melebihi target RPS (Sangat Baik).");
             }
-            // Kunci BAP setelah catatan BPAP disimpan
             b.serahkanKeBpap();
         }
 

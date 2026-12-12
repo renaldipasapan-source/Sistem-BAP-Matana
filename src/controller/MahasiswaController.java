@@ -10,18 +10,15 @@ import view.MahasiswaView;
 public class MahasiswaController {
     private final MahasiswaView view;
     private final CsvBapService bapRepo;
-    private final MataKuliah[] daftarMk;
+    private final List<MataKuliah> daftarMk;
     private final List<Bap> daftarBap;
-    private final int[] targetPertemuanPerMk;
 
     public MahasiswaController(MahasiswaView view, CsvBapService bapRepo,
-                               MataKuliah[] daftarMk, List<Bap> daftarBap,
-                               int[] targetPertemuanPerMk) {
+                               List<MataKuliah> daftarMk, List<Bap> daftarBap) {
         this.view = view;
         this.bapRepo = bapRepo;
         this.daftarMk = daftarMk;
         this.daftarBap = daftarBap;
-        this.targetPertemuanPerMk = targetPertemuanPerMk;
     }
 
     public void handle(Mahasiswa mhs) {
@@ -33,7 +30,7 @@ public class MahasiswaController {
                     tampilkanBapDanKonfirmasi(mhs);
                     break;
                 case "2":
-                    view.tampilkanRekapPresensi(mhs, daftarMk, targetPertemuanPerMk);
+                    view.tampilkanRekapPresensi(mhs, daftarMk);
                     break;
                 case "3":
                     aktif = false;
@@ -46,7 +43,7 @@ public class MahasiswaController {
 
     private void tampilkanBapDanKonfirmasi(Mahasiswa mhs) {
         int mkIdx = view.pilihMataKuliah(daftarMk);
-        MataKuliah mk = daftarMk[mkIdx];
+        MataKuliah mk = daftarMk.get(mkIdx);
 
         List<Bap> bapMatkul = new ArrayList<>();
         for (Bap b : daftarBap) {
@@ -63,10 +60,8 @@ public class MahasiswaController {
         int sesiIdx = view.pilihSesiBap(mk, bapMatkul);
         Bap bapDipilih = bapMatkul.get(sesiIdx);
 
-        // Tampilkan detail BAP beserta status kehadiran mahasiswa pada pertemuan tersebut
         view.tampilkanDetailBapReadOnly(bapDipilih, mhs);
 
-        // Aturan: Mahasiswa yang Sakit, Izin, atau Alfa tidak boleh mengonfirmasi kesesuaian materi
         if (!bapDipilih.apakahMahasiswaHadir(mhs.getNim())) {
             view.tampilkanPesan("[INFO] Anda tidak dapat mengonfirmasi kesesuaian materi karena status kehadiran Anda pada pertemuan ini adalah "
                     + bapDipilih.getLabelStatusMahasiswa(mhs.getNim()) + " (tidak mengikuti perkuliahan).");

@@ -16,7 +16,7 @@ public class LaporanBpapFileService {
         this.folderLaporan = Path.of(folderLaporan);
     }
 
-    public Path eksporLaporan(String periode, List<Bap> bapPeriode, MataKuliah[] daftarMk) throws IOException {
+    public Path eksporLaporan(String periode, List<Bap> bapPeriode, List<MataKuliah> daftarMk) throws IOException {
         if (Files.notExists(folderLaporan)) {
             Files.createDirectories(folderLaporan);
         }

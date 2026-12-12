@@ -21,31 +21,32 @@ public class CsvPresensiService extends AbstractFileService<String> {
         return item;
     }
 
-    public void simpanSemuaPresensi(Mahasiswa[] daftarMahasiswa, MataKuliah[] daftarMk) throws IOException {
+    public void simpanSemuaPresensi(List<Mahasiswa> daftarMahasiswa, List<MataKuliah> daftarMk) throws IOException {
         List<String> baris = new ArrayList<>();
         for (Mahasiswa m : daftarMahasiswa) {
-            for (int i = 0; i < daftarMk.length; i++) {
+            for (MataKuliah mk : daftarMk) {
+                String kode = mk.getKodeMk();
                 baris.add(String.join(";",
                         m.getNim(),
-                        String.valueOf(i),
-                        String.valueOf(m.getTotalHadir(i)),
-                        String.valueOf(m.getTotalSakit(i)),
-                        String.valueOf(m.getTotalIzin(i)),
-                        String.valueOf(m.getTotalAlfa(i))
+                        kode,
+                        String.valueOf(m.getTotalHadir(kode)),
+                        String.valueOf(m.getTotalSakit(kode)),
+                        String.valueOf(m.getTotalIzin(kode)),
+                        String.valueOf(m.getTotalAlfa(kode))
                 ));
             }
         }
         save(baris);
     }
 
-    public void muatSemuaPresensi(Mahasiswa[] daftarMahasiswa) throws IOException {
+    public void muatSemuaPresensi(List<Mahasiswa> daftarMahasiswa) throws IOException {
         List<String> baris = load();
         for (String line : baris) {
             String[] p = line.split(";");
             if (p.length == 6) {
                 try {
                     String nim = p[0];
-                    int idxMk = Integer.parseInt(p[1]);
+                    String kodeMk = p[1];
                     int h = Integer.parseInt(p[2]);
                     int s = Integer.parseInt(p[3]);
                     int iz = Integer.parseInt(p[4]);
@@ -53,7 +54,7 @@ public class CsvPresensiService extends AbstractFileService<String> {
 
                     for (Mahasiswa m : daftarMahasiswa) {
                         if (m.getNim().equals(nim)) {
-                            m.setRekapPresensi(idxMk, h, s, iz, a);
+                            m.setRekapPresensi(kodeMk, h, s, iz, a);
                         }
                     }
                 } catch (IllegalArgumentException ignored) {

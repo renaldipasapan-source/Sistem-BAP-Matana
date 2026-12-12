@@ -3,7 +3,9 @@ package controller;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import model.*;
 import repository.CsvBapService;
 import repository.CsvPresensiService;
@@ -13,15 +15,15 @@ public class DosenController {
     private final DosenView view;
     private final CsvBapService bapRepo;
     private final CsvPresensiService presensiRepo;
-    private final MataKuliah[] daftarMk;
-    private final Mahasiswa[] daftarMahasiswa;
+    private final List<MataKuliah> daftarMk;
+    private final List<Mahasiswa> daftarMahasiswa;
     private final List<Bap> daftarBap;
-    private final int[] totalPertemuanPerMk;
+    private final Map<String, Integer> totalPertemuanPerMk;
     private final String periodeAktif;
 
     public DosenController(DosenView view, CsvBapService bapRepo, CsvPresensiService presensiRepo,
-                           MataKuliah[] daftarMk, Mahasiswa[] daftarMahasiswa,
-                           List<Bap> daftarBap, int[] totalPertemuanPerMk, String periodeAktif) {
+                           List<MataKuliah> daftarMk, List<Mahasiswa> daftarMahasiswa,
+                           List<Bap> daftarBap, Map<String, Integer> totalPertemuanPerMk, String periodeAktif) {
         this.view = view;
         this.bapRepo = bapRepo;
         this.presensiRepo = presensiRepo;
@@ -66,12 +68,13 @@ public class DosenController {
 
     private void bukaPertemuanDanIsiEditBap(Dosen dosen) {
         view.tampilkanDaftarKelas(daftarMk, totalPertemuanPerMk);
-        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.length + "): ", 1, daftarMk.length) - 1;
-        MataKuliah mk = daftarMk[mkIdx];
+        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.size() + "): ", 1, daftarMk.size()) - 1;
+        MataKuliah mk = daftarMk.get(mkIdx);
 
-        int maxPilihan = Math.min(totalPertemuanPerMk[mkIdx] + 1, 16);
+        int terlaksana = totalPertemuanPerMk.getOrDefault(mk.getKodeMk(), 0);
+        int maxPilihan = Math.min(terlaksana + 1, mk.getTargetPertemuan());
         int pertemuanKe = view.bacaPilihanAngka(
-                "Pilih pertemuan ke- (1-" + maxPilihan + ", ketik " + (totalPertemuanPerMk[mkIdx] + 1) + " untuk pertemuan baru): ",
+                "Pilih pertemuan ke- (1-" + maxPilihan + ", ketik " + (terlaksana + 1) + " untuk pertemuan baru): ",
                 1, maxPilihan);
 
         Bap bapLama = cariBap(mk.getKodeMk(), pertemuanKe);
@@ -156,15 +159,15 @@ public class DosenController {
         int s = modeEdit ? bapLama.getSakit() : 0;
         int iz = modeEdit ? bapLama.getIzin() : 0;
         int a = modeEdit ? bapLama.getAlfa() : 0;
-        char[] statusBaru = new char[daftarMahasiswa.length];
+        List<Character> statusBaru = new ArrayList<>();
         boolean isiAbsen = !modeEdit || view.bacaYaTidak("Apakah ingin memperbarui absensi mahasiswa pada pertemuan ini?");
 
         if (isiAbsen) {
             view.tampilkanPesan("\n--- INPUT KEHADIRAN MAHASISWA ---");
             h = 0; s = 0; iz = 0; a = 0;
-            for (int i = 0; i < daftarMahasiswa.length; i++) {
-                char st = view.bacaStatusPresensi(daftarMahasiswa[i]);
-                statusBaru[i] = st;
+            for (Mahasiswa m : daftarMahasiswa) {
+                char st = view.bacaStatusPresensi(m);
+                statusBaru.add(st);
                 if (st == 'h') h++;
                 else if (st == 's') s++;
                 else if (st == 'i') iz++;
@@ -182,23 +185,23 @@ public class DosenController {
         boolean langsungSerahkanBpap = view.bacaYaTidak("Langsung serahkan BAP ke BPAP sekarang? (Jika Ya, BAP langsung terkunci permanen)");
         String waktuSah = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
-        simpanBapDanPresensi(mkIdx, bapLama, pertemuanKe, dosenPengajar, materi, metode, tugas, catatan,
+        simpanBapDanPresensi(mk, bapLama, pertemuanKe, dosenPengajar, materi, metode, tugas, catatan,
                 lampiranFile, waktuSah, h, s, iz, a, isiAbsen, statusBaru,
                 langsungSerahkanBpap, statusRps, klarifikasiRps);
     }
 
     private void tambahMateriFileMandiri() {
         view.tampilkanDaftarKelas(daftarMk, totalPertemuanPerMk);
-        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.length + "): ", 1, daftarMk.length) - 1;
-        MataKuliah mk = daftarMk[mkIdx];
+        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.size() + "): ", 1, daftarMk.size()) - 1;
+        MataKuliah mk = daftarMk.get(mkIdx);
+        int terlaksana = totalPertemuanPerMk.getOrDefault(mk.getKodeMk(), 0);
 
-        if (totalPertemuanPerMk[mkIdx] == 0) {
+        if (terlaksana == 0) {
             view.tampilkanPesan("[INFO] Belum ada pertemuan yang tersimpan untuk mata kuliah ini.");
             return;
         }
 
-        int pert = view.bacaPilihanAngka("Pilih pertemuan ke- (1-" + totalPertemuanPerMk[mkIdx] + "): ",
-                1, totalPertemuanPerMk[mkIdx]);
+        int pert = view.bacaPilihanAngka("Pilih pertemuan ke- (1-" + terlaksana + "): ", 1, terlaksana);
         Bap target = cariBap(mk.getKodeMk(), pert);
         if (target == null) return;
 
@@ -224,16 +227,16 @@ public class DosenController {
 
     private void mengabsenMahasiswaMandiri() {
         view.tampilkanDaftarKelas(daftarMk, totalPertemuanPerMk);
-        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.length + "): ", 1, daftarMk.length) - 1;
-        MataKuliah mk = daftarMk[mkIdx];
+        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.size() + "): ", 1, daftarMk.size()) - 1;
+        MataKuliah mk = daftarMk.get(mkIdx);
+        int terlaksana = totalPertemuanPerMk.getOrDefault(mk.getKodeMk(), 0);
 
-        if (totalPertemuanPerMk[mkIdx] == 0) {
+        if (terlaksana == 0) {
             view.tampilkanPesan("[INFO] Belum ada pertemuan yang dibuka untuk mata kuliah ini.");
             return;
         }
 
-        int pert = view.bacaPilihanAngka("Pilih pertemuan ke- (1-" + totalPertemuanPerMk[mkIdx] + "): ",
-                1, totalPertemuanPerMk[mkIdx]);
+        int pert = view.bacaPilihanAngka("Pilih pertemuan ke- (1-" + terlaksana + "): ", 1, terlaksana);
         Bap target = cariBap(mk.getKodeMk(), pert);
         if (target == null) return;
 
@@ -266,16 +269,16 @@ public class DosenController {
 
     private void serahkanBapKeBpap() {
         view.tampilkanDaftarKelas(daftarMk, totalPertemuanPerMk);
-        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.length + "): ", 1, daftarMk.length) - 1;
-        MataKuliah mk = daftarMk[mkIdx];
+        int mkIdx = view.bacaPilihanAngka("Pilih nomor mata kuliah (1-" + daftarMk.size() + "): ", 1, daftarMk.size()) - 1;
+        MataKuliah mk = daftarMk.get(mkIdx);
+        int terlaksana = totalPertemuanPerMk.getOrDefault(mk.getKodeMk(), 0);
 
-        if (totalPertemuanPerMk[mkIdx] == 0) {
+        if (terlaksana == 0) {
             view.tampilkanPesan("[INFO] Belum ada BAP pada mata kuliah ini.");
             return;
         }
 
-        int pert = view.bacaPilihanAngka("Pilih pertemuan ke- yang akan diserahkan ke BPAP (1-" + totalPertemuanPerMk[mkIdx] + "): ",
-                1, totalPertemuanPerMk[mkIdx]);
+        int pert = view.bacaPilihanAngka("Pilih pertemuan ke- yang akan diserahkan ke BPAP (1-" + terlaksana + "): ", 1, terlaksana);
         Bap target = cariBap(mk.getKodeMk(), pert);
         if (target == null) return;
 
@@ -295,12 +298,11 @@ public class DosenController {
         }
     }
 
-    private void simpanBapDanPresensi(int mkIdx, Bap bapLama, int pertemuanKe, String dosenPengajar,
+    private void simpanBapDanPresensi(MataKuliah mk, Bap bapLama, int pertemuanKe, String dosenPengajar,
                                       String materi, String metode, String tugas, String catatan,
                                       String lampiranFile, String waktuSah,
-                                      int h, int s, int iz, int a, boolean isiAbsen, char[] statusBaru,
+                                      int h, int s, int iz, int a, boolean isiAbsen, List<Character> statusBaru,
                                       boolean serahkanBpap, String statusRps, String klarifikasiRps) {
-        MataKuliah mk = daftarMk[mkIdx];
         Bap bapDiproses;
 
         if (bapLama != null) {
@@ -314,8 +316,8 @@ public class DosenController {
             bapLama.setEvaluasiRps(statusRps, klarifikasiRps);
             bapLama.setRekapPresensiSesi(h, s, iz, a);
             if (isiAbsen) {
-                for (int i = 0; i < daftarMahasiswa.length; i++) {
-                    bapLama.setStatusPresensiPerMahasiswa(daftarMahasiswa[i].getNim(), String.valueOf(statusBaru[i]));
+                for (int i = 0; i < daftarMahasiswa.size(); i++) {
+                    bapLama.setStatusPresensiPerMahasiswa(daftarMahasiswa.get(i).getNim(), String.valueOf(statusBaru.get(i)));
                 }
             }
             if (serahkanBpap) bapLama.serahkanKeBpap();
@@ -324,8 +326,8 @@ public class DosenController {
             bapDiproses = new Bap(periodeAktif, mk.getKodeMk(), pertemuanKe, dosenPengajar,
                     materi, metode, tugas, catatan, lampiranFile, waktuSah, h, s, iz, a,
                     serahkanBpap, statusRps, klarifikasiRps);
-            for (int i = 0; i < daftarMahasiswa.length; i++) {
-                bapDiproses.setStatusPresensiPerMahasiswa(daftarMahasiswa[i].getNim(), String.valueOf(statusBaru[i]));
+            for (int i = 0; i < daftarMahasiswa.size(); i++) {
+                bapDiproses.setStatusPresensiPerMahasiswa(daftarMahasiswa.get(i).getNim(), String.valueOf(statusBaru.get(i)));
             }
         }
         bapDiproses.validasiWajib();
@@ -334,7 +336,8 @@ public class DosenController {
         while (!tersimpan) {
             try {
                 if (bapLama == null) {
-                    totalPertemuanPerMk[mkIdx]++;
+                    int saatIni = totalPertemuanPerMk.getOrDefault(mk.getKodeMk(), 0);
+                    totalPertemuanPerMk.put(mk.getKodeMk(), saatIni + 1);
                     daftarBap.add(bapDiproses);
                 }
                 hitungUlangRekapPresensiSemuaMahasiswa();
@@ -354,9 +357,9 @@ public class DosenController {
 
     private void hitungUlangRekapPresensiSemuaMahasiswa() {
         for (Mahasiswa m : daftarMahasiswa) {
-            for (int mkIdx = 0; mkIdx < daftarMk.length; mkIdx++) {
+            for (MataKuliah mk : daftarMk) {
                 int h = 0, s = 0, iz = 0, a = 0;
-                String kodeMk = daftarMk[mkIdx].getKodeMk();
+                String kodeMk = mk.getKodeMk();
                 for (Bap b : daftarBap) {
                     if (b.getKodeMk().equals(kodeMk)) {
                         String st = b.getKodeStatusMahasiswa(m.getNim());
@@ -366,7 +369,7 @@ public class DosenController {
                         else if ("a".equals(st)) a++;
                     }
                 }
-                m.setRekapPresensi(mkIdx, h, s, iz, a);
+                m.setRekapPresensi(kodeMk, h, s, iz, a);
             }
         }
     }

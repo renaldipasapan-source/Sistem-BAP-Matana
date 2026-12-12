@@ -1,11 +1,14 @@
 package model;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public class Mahasiswa extends Pengguna {
     private String nim;
-    private int[] totalHadir = new int[3];
-    private int[] totalSakit = new int[3];
-    private int[] totalIzin  = new int[3];
-    private int[] totalAlfa  = new int[3];
+    private Map<String, Integer> totalHadir = new LinkedHashMap<>();
+    private Map<String, Integer> totalSakit = new LinkedHashMap<>();
+    private Map<String, Integer> totalIzin  = new LinkedHashMap<>();
+    private Map<String, Integer> totalAlfa  = new LinkedHashMap<>();
 
     public Mahasiswa(String id, String nama, String nim, String password) {
         super(id, nama, "Mahasiswa", password);
@@ -13,46 +16,42 @@ public class Mahasiswa extends Pengguna {
     }
 
     public String getNim() { return nim; }
-    public int getTotalHadir(int indexMk) { return totalHadir[indexMk]; }
-    public int getTotalSakit(int indexMk) { return totalSakit[indexMk]; }
-    public int getTotalIzin(int indexMk)  { return totalIzin[indexMk]; }
-    public int getTotalAlfa(int indexMk)  { return totalAlfa[indexMk]; }
+    public int getTotalHadir(String kodeMk) { return totalHadir.getOrDefault(kodeMk, 0); }
+    public int getTotalSakit(String kodeMk) { return totalSakit.getOrDefault(kodeMk, 0); }
+    public int getTotalIzin(String kodeMk)  { return totalIzin.getOrDefault(kodeMk, 0); }
+    public int getTotalAlfa(String kodeMk)  { return totalAlfa.getOrDefault(kodeMk, 0); }
 
-    public void setRekapPresensi(int indexMk, int h, int s, int iz, int a) {
-        if (indexMk < 0 || indexMk >= totalHadir.length) {
-            throw new IllegalArgumentException("Indeks mata kuliah tidak valid: " + indexMk);
+    public void setRekapPresensi(String kodeMk, int h, int s, int iz, int a) {
+        if (kodeMk == null || kodeMk.isBlank()) {
+            throw new IllegalArgumentException("Kode mata kuliah tidak valid.");
         }
         if (h < 0 || s < 0 || iz < 0 || a < 0) {
             throw new IllegalArgumentException("Jumlah presensi tidak boleh negatif.");
         }
-        totalHadir[indexMk] = h;
-        totalSakit[indexMk] = s;
-        totalIzin[indexMk]  = iz;
-        totalAlfa[indexMk]  = a;
+        totalHadir.put(kodeMk, h);
+        totalSakit.put(kodeMk, s);
+        totalIzin.put(kodeMk, iz);
+        totalAlfa.put(kodeMk, a);
     }
 
-    public void catatPresensi(int indexMk, char status) {
-        catatPresensi(indexMk, String.valueOf(status));
-    }
-
-    public void catatPresensi(int indexMk, String status) {
-        if (indexMk < 0 || indexMk >= totalHadir.length) {
-            throw new IllegalArgumentException("Indeks mata kuliah tidak valid.");
+    public void catatPresensi(String kodeMk, String status) {
+        if (kodeMk == null || kodeMk.isBlank()) {
+            throw new IllegalArgumentException("Kode mata kuliah tidak valid.");
         }
         if (status == null) {
             throw new IllegalArgumentException("Status presensi tidak boleh kosong.");
         }
         switch (status.toLowerCase()) {
-            case "h": totalHadir[indexMk]++; break;
-            case "s": totalSakit[indexMk]++; break;
-            case "i": totalIzin[indexMk]++; break;
-            case "a": totalAlfa[indexMk]++; break;
+            case "h": totalHadir.put(kodeMk, getTotalHadir(kodeMk) + 1); break;
+            case "s": totalSakit.put(kodeMk, getTotalSakit(kodeMk) + 1); break;
+            case "i": totalIzin.put(kodeMk, getTotalIzin(kodeMk) + 1); break;
+            case "a": totalAlfa.put(kodeMk, getTotalAlfa(kodeMk) + 1); break;
             default: throw new IllegalArgumentException("Status harus h, s, i, atau a.");
         }
     }
 
-    public boolean memenuhiSyaratUjian(int indexMk) {
-        return totalAlfa[indexMk] <= 3;
+    public boolean memenuhiSyaratUjian(String kodeMk) {
+        return getTotalAlfa(kodeMk) <= 3;
     }
 
     @Override
