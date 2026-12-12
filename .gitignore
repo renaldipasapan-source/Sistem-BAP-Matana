@@ -1,0 +1,12 @@
+# Hasil kompilasi Java
+bin/
+*.class
+
+# Konfigurasi lokal VS Code & sistem operasi
+.vscode/
+.DS_Store
+Thumbs.db
+
+# File log aktivitas dan data runtime sementara
+data/*.log
+data/laporan/

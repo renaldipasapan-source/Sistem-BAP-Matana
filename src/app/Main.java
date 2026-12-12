@@ -1,13 +1,13 @@
 package app;
 
 import controller.*;
+import model.*;
+import repository.*;
+import view.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import model.*;
-import repository.*;
-import view.*;
 
 public class Main {
     public static void main(String[] args) {
@@ -41,7 +41,7 @@ public class Main {
         int[] totalPertemuanPerMk  = {0, 0, 0};
 
         // 2. Inisialisasi Akun Pengguna (Dosen, 5 Mahasiswa, BPAP)
-        Dosen dosenPbo = new Dosen("04123456", "Dr. Simon", "04123456", "Dosen123");
+        Dosen dosenPbo = new Dosen("04123456", "Dr. Simon", "04123456", "Dosen 123");
 
         Mahasiswa[] daftarMahasiswa = {
             new Mahasiswa("20255520004", "Reza Wijaya",                 "20255520004", "123"),
